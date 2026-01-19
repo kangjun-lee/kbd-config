@@ -20,7 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include QMK_KEYBOARD_H
 
 #include "quantum.h"
-#include "leader.h"
 
 #include "keys.h"
 #include "combos.h"
@@ -57,21 +56,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_Q       , KC_W     , KC_E     , KC_R     , KC_T     ,                            KC_Y     , KC_U     , KC_I     , KC_O     , KC_P     ,
     KC_A     , KC_S     , KC_D     , KC_F     , KC_G     ,                            KC_H     , KC_J     , KC_K     , KC_L     , KC_SEMICOLON  ,
     KC_Z, KC_X  , KC_C     , KC_V     , KC_B     ,                            KC_N     , KC_M     , KC_COMM  , KC_DOT   , KC_SLSH,
-    QK_LEAD, SELWORD  , KC_NO  , ESC_MED  , SPC_NAV, TAB_FUN  ,    ENT_SYM     , KC_BSPC ,                                  TEST_KEY
+    MO(LAYER_POINTER), SELWORD, KC_NO, ESC_MED, SPC_NAV, TAB_FUN,    ENT_SYM, KC_BSPC,                                  TEST_KEY
   ),
 
   [LAYER_SEMOI] = LAYOUT_wrapper(HOME_ROW_MOD_GACS(
     KC_Q     , KC_W     , KC_E     , KC_R     , KC_T     ,                            KC_Y     , KC_U     , KC_I     , KC_O     , KC_P     ,
     KC_A     , KC_S     , KC_D     , KC_F     , KC_G     ,                            KC_H     , KC_J     , KC_K     , KC_L     , KC_SEMICOLON  ,
     _L_PTR(KC_Z), KC_X     , KC_C     , KC_V     , KC_B     ,                            KC_N     , KC_M     , KC_COMM  , DOT_SCRL   , _L_PTR(KC_SLSH),
-    QK_LEAD, KC_LGUI  , KC_LCTL  , ESC_MED  , SPC_NAV, TAB_FUN  ,    ENT_SYM     , BSP_NUM ,                                   TO_LANG_EN
+    MO(LAYER_POINTER), KC_LGUI, KC_LCTL, ESC_MED, SPC_NAV, TAB_FUN,    ENT_SYM, BSP_NUM,                                   TO_LANG_EN
   )),
 
   [LAYER_COLEMAK] = LAYOUT_wrapper(HOME_ROW_MOD_GACS(
     KC_Q     , KC_W     , KC_F     , KC_P     , KC_B     ,                            KC_J     , KC_L     , KC_U     , KC_Y     , KC_SCLN  ,
     KC_A     , KC_R     , KC_S     , KC_T     , KC_G     ,                            KC_M     , KC_N     , KC_E     , KC_I     , KC_O     ,
     _L_PTR(KC_Z), KC_X, KC_C     , KC_D     , KC_V     ,                 KC_K     , KC_H     , KC_COMM  , DOT_SCRL, _L_PTR(KC_SLSH),
-    QK_LEAD, SELWORD  , KC_NO  , ESC_MED  , SPC_NAV, TAB_FUN  ,    ENT_SYM     , BSP_NUM ,                                   TO_LANG_KO
+    MO(LAYER_POINTER), SELWORD, KC_NO, ESC_MED, SPC_NAV, TAB_FUN,    ENT_SYM, BSP_NUM,                                   TO_LANG_KO
   )),
 
   [LAYER_FUNCTION] = LAYOUT_wrapper(
@@ -96,10 +95,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   )),
 
   [LAYER_POINTER] = LAYOUT_wrapper(
-    AML_TO,    AML_D50,    AML_I50,    CPI_D100, CPI_I100,       KBC_SAVE  , SCRL_DVI  , SCRL_DVD  , _______ , AML_TO,
-    ______________HOME_ROW_GACS_L______________, ______________HOME_ROW_GACS_R______________,
-    _______,    SCRL_MO,    SSNP_HOR, SSNP_VRT, SSNP_FRE,        SSNP_FRE  , SSNP_VRT  , SSNP_HOR, SCRL_MO , _______,
-    TG(LAYER_POINTER)   , _______  , _______  , MS_BTN2, MS_BTN1, MS_BTN3,    MS_BTN3  , MS_BTN1 ,                                   _______
+    MS_ACL0,   MS_ACL1,    MS_ACL2,    CPI_D100, CPI_I100,       KBC_SAVE, SCRL_DVI, MS_UP,   SCRL_DVD, _______,
+    ______________HOME_ROW_GACS_L______________,                 _______, MS_LEFT, MS_DOWN, MS_RGHT, _______,
+    _______,    SCRL_MO,    SSNP_HOR, SSNP_VRT, SSNP_FRE,        SSNP_FRE, SSNP_VRT, MS_WHLD, MS_WHLU, _______,
+    TG(LAYER_POINTER), _______, _______, MS_BTN2, MS_BTN1, MS_BTN3,    MS_BTN3, MS_BTN1,                                   _______
   ),
 
   [LAYER_NUMERAL] = LAYOUT_wrapper(
@@ -242,49 +241,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 #    include "lib/oledkit/oledkit.h"
 
-void leader_end_user(void) {
-    // LEADER + Y for copy to clipboard in vim
-    if (leader_sequence_one_key(KC_Y)) {
-        SEND_STRING("\"*y");
-        return;
-    }
 
-    if (leader_sequence_one_key(LALT_T(KC_R))) {
-        // Leader, d, d => Ctrl+A, Ctrl+C
-        SEND_STRING(SS_LCTL("b") "1");
-        return;
-    }
-
-    if (leader_sequence_one_key(LCTL_T(KC_S))) {
-        SEND_STRING(SS_LCTL("b") "2");
-        return;
-    }
-    if (leader_sequence_one_key(LGUI_T(KC_T))) {
-        SEND_STRING(SS_LCTL("b") "3");
-        return;
-    }
-    if (leader_sequence_one_key(KC_W)) {
-        SEND_STRING(SS_LCTL("b") "4");
-        return;
-    }
-
-    if (leader_sequence_one_key(KC_M)) {
-        SEND_STRING(SS_LCTL("b") SS_TAP(X_LEFT));
-        return;
-    }
-    if (leader_sequence_one_key(RSFT_T(KC_N))) {
-        SEND_STRING(SS_LCTL("b") SS_TAP(X_DOWN));
-        return;
-    }
-    if (leader_sequence_one_key(RCTL_T(KC_E))) {
-        SEND_STRING(SS_LCTL("b") SS_TAP(X_UP));
-        return;
-    }
-    if (leader_sequence_one_key(LALT_T(KC_I))) {
-        SEND_STRING(SS_LCTL("b") SS_TAP(X_RIGHT));
-        return;
-    }
-}
 
 void oledkit_render_info_user(void) {
     keyball_oled_render_keyinfo();
