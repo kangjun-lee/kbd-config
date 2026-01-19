@@ -1,0 +1,4 @@
+// KO/EN/JP
+COMB(to_en_qwerty, TO_LANG_EN, KC_P, KC_SEMICOLON)
+COMB(to_ko_qwerty, TO_LANG_KO, KC_O, KC_P)
+COMB(to_jp_qwerty, TO_LANG_JP, KC_SEMICOLON, KC_SLSH)

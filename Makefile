@@ -8,8 +8,9 @@ BUILD_DIR = $(shell pwd)/build
 KEYBALL39 = kangjun/keyball39:default
 CORNE_ULP = kangjun/corne_ulp:default
 CORNE_REV1 = corne/rev1:default
+TOTEM = kangjun/totem:default
 
-.PHONY: all keyball39 corne_ulp corne clean link unlink init
+.PHONY: all keyball39 corne_ulp corne totem clean link unlink init
 
 # Default: build keyball39
 all: keyball39
@@ -72,6 +73,18 @@ flash-keyball39: link
 flash-corne_ulp: link
 	@echo "Flashing corne_ulp..."
 	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(CORNE_ULP):flash
+	$(MAKE) unlink
+
+# Build totem
+totem: link
+	@echo "Building totem..."
+	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(TOTEM)
+	$(MAKE) unlink
+
+# Flash totem
+flash-totem: link
+	@echo "Flashing totem..."
+	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(TOTEM):flash
 	$(MAKE) unlink
 
 # Clean build artifacts and symlinks
