@@ -55,9 +55,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 enum {
   SELWORD = QK_USER_0,
-  TMUX_P, // Ctrl+b, p (prev window)
-  TMUX_N, // Ctrl+b, n (next window)
-  TMUX_Z, // Ctrl+b, z (zoom)
+  TMUX_P,  // Ctrl+b, p (prev window)
+  TMUX_N,  // Ctrl+b, n (next window)
+  TMUX_Z,  // Ctrl+b, z (zoom)
+  TMUX_PS, // Ctrl+b, ( (prev session)
+  TMUX_NS, // Ctrl+b, ) (next session)
 };
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -107,14 +109,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [LAYER_POINTER] = LAYOUT_wrapper(
     MS_ACL0,   MS_ACL1,    MS_ACL2,    CPI_D100, CPI_I100,       KBC_SAVE, SCRL_DVI, MS_UP,   SCRL_DVD, _______,
     ______________HOME_ROW_GACS_L______________,                 _______, MS_LEFT, MS_DOWN, MS_RGHT, _______,
-    _______,    SCRL_MO,    SSNP_HOR, SSNP_VRT, SSNP_FRE,        MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR, _______,
+    _______,    _______,    _______, _______, _______,           SSNP_FRE, SSNP_VRT, SSNP_HOR, SCRL_MO, _______,
     TG(LAYER_POINTER), _______, _______, MS_BTN2, MS_BTN1, MS_BTN3,    MS_BTN3, MS_BTN1,                                   _______
   ),
 
   [LAYER_NUMERAL] = LAYOUT_wrapper(
     KC_LBRC,    KC_7,    KC_8,    KC_9, KC_RBRC,       _______  , _______  , RCTL_T(KC_U), _______ , _______,
     KC_QUOT,    KC_4,    KC_5,    KC_6,  KC_EQL,       _______  , RSFT_T(KC_N), RSFT_T(KC_E), LALT_T(KC_I), RGUI_T(KC_O),
-    KC_GRV,    KC_1,    KC_2,    KC_3, KC_BSLS,        _______  , _______  , TMUX_P  , TMUX_N , _______,
+    KC_GRV,    KC_1,    KC_2,    KC_3, KC_BSLS,        _______  , TMUX_PS  , TMUX_P  , TMUX_N , TMUX_NS,
     TG(LAYER_NUMERAL)   , _______  , _______  , KC_DOT, KC_0, KC_MINS,    _______  , _______ ,                                   _______
   ),
 
@@ -261,6 +263,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) {
       tap_code16(LCTL(KC_B));
       tap_code(KC_N);
+    }
+    return false;
+  case TMUX_PS:
+    if (record->event.pressed) {
+      tap_code16(LCTL(KC_B));
+      tap_code16(S(KC_9));
+    }
+    return false;
+  case TMUX_NS:
+    if (record->event.pressed) {
+      tap_code16(LCTL(KC_B));
+      tap_code16(S(KC_0));
     }
     return false;
   case TMUX_Z:

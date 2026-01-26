@@ -1,5 +1,5 @@
 # Build Options
-BOOTMAGIC_ENABLE = no
+BOOTMAGIC_ENABLE = yes
 EXTRAKEY_ENABLE = yes
 CONSOLE_ENABLE = yes
 COMMAND_ENABLE = no
@@ -20,10 +20,12 @@ WPM_ENABLE = no
 SPACE_CADET_ENABLE = no
 MAGIC_ENABLE = no
 MOUSEKEY_ENABLE = yes
-RGBLIGHT_ENABLE = no
+RGBLIGHT_ENABLE = yes
+WS2812_DRIVER = vendor
 RGB_MATRIX_ENABLE = no
 OLED_ENABLE = no
 
 # Include totem common library
+VPATH += keyboards/kangjun/lib
 SRC += keyboards/kangjun/lib/totem/totem_common.c
 SRC += keyboards/kangjun/lib/totem/semoi.c

@@ -10,7 +10,7 @@ CORNE_ULP = kangjun/corne_ulp:default
 CORNE_REV1 = corne/rev1:default
 TOTEM = kangjun/totem:default
 
-.PHONY: all keyball39 corne_ulp corne totem clean link unlink init
+.PHONY: all keyball39 corne_ulp corne totem clean link unlink init flash-totem-left flash-totem-right
 
 # Default: build keyball39
 all: keyball39
@@ -85,6 +85,18 @@ totem: link
 flash-totem: link
 	@echo "Flashing totem..."
 	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(TOTEM):flash
+	$(MAKE) unlink
+
+# Flash totem left half (sets EEPROM handedness)
+flash-totem-left: link
+	@echo "Flashing totem (left)..."
+	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(TOTEM):uf2-split-left
+	$(MAKE) unlink
+
+# Flash totem right half (sets EEPROM handedness)
+flash-totem-right: link
+	@echo "Flashing totem (right)..."
+	make BUILD_DIR=$(BUILD_DIR) -j -C qmk_firmware $(TOTEM):uf2-split-right
 	$(MAKE) unlink
 
 # Clean build artifacts and symlinks

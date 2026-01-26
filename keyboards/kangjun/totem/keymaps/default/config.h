@@ -1,7 +1,5 @@
 #pragma once
 
-#define MASTER_LEFT
-
 #define TAP_CODE_DELAY 5
 
 #define SEMOI_SHORTCUTS_ENABLE

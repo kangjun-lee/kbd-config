@@ -1,5 +1,7 @@
 // https://github.com/qmk-combos/combos/blob/master/g/keymap_combo.h
 
+#include "totem/totem_common.h"
+
 #define COL_Q KC_Q
 #define COL_W KC_W
 #define COL_E KC_K

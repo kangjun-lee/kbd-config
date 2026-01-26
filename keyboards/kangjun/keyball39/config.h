@@ -86,6 +86,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PMW33XX_CS_PIN GP21
 
+// Trackball is on the right side
+#define POINTING_DEVICE_RIGHT
+#define SPLIT_POINTING_ENABLE
+#define POINTING_DEVICE_INVERT_X
+#define POINTING_DEVICE_INVERT_Y
+
 #define DYNAMIC_KEYMAP_LAYER_COUNT 7
 
 #define TAPPING_TERM 150
