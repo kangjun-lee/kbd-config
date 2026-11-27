@@ -170,8 +170,8 @@ void keyboard_pre_init_kb(void) {
 
 static void motion_to_mouse_move(keyball_motion_t *m, report_mouse_t *r, bool is_left) {
 #if KEYBALL_MODEL == 61 || KEYBALL_MODEL == 39 || KEYBALL_MODEL == 147 || KEYBALL_MODEL == 44
-    r->x = clip2int8(m->y);
-    r->y = clip2int8(m->x);
+    r->x = clip2int8(m->x);
+    r->y = clip2int8(m->y);
     if (is_left) {
         r->x = -r->x;
         r->y = -r->y;
@@ -195,8 +195,8 @@ static void motion_to_mouse_scroll(keyball_motion_t *m, report_mouse_t *r, bool 
 
     // apply to mouse report.
 #if KEYBALL_MODEL == 61 || KEYBALL_MODEL == 39 || KEYBALL_MODEL == 147 || KEYBALL_MODEL == 44
-    r->h = -clip2int8(y);
-    r->v = clip2int8(x);
+    r->h = clip2int8(x);
+    r->v = -clip2int8(y);
     if (is_left) {
         r->h = -r->h;
         r->v = -r->v;
@@ -275,6 +275,14 @@ report_mouse_t pointing_device_task_kb(report_mouse_t rep) {
         rep.x = 0;
         rep.y = 0;
     }
+#if defined(SPLIT_POINTING_ENABLE)
+    else if (is_keyboard_master()) {
+        keyball.that_motion.x = add16(keyball.that_motion.x, rep.x);
+        keyball.that_motion.y = add16(keyball.that_motion.y, rep.y);
+        rep.x = 0;
+        rep.y = 0;
+    }
+#endif
 
     if (is_keyboard_master() && should_report()) {
         motion_to_mouse(&keyball.this_motion, &rep, is_keyboard_left(), keyball.scroll_mode);
