@@ -1,0 +1,33 @@
+{
+    "keyboard_name": "GPIO Test",
+    "manufacturer": "kangjun",
+    "maintainer": "kangjun",
+    "usb": {
+        "vid": "0xFEED",
+        "pid": "0x6074",
+        "device_version": "0.0.1"
+    },
+    "processor": "RP2040",
+    "bootloader": "rp2040",
+    "board": "GENERIC_PROMICRO_RP2040",
+    "matrix_pins": {
+        "custom_lite": true
+    },
+    "matrix_size": {
+        "rows": 1,
+        "cols": 1
+    },
+    "features": {
+        "bootmagic": false,
+        "extrakey": false,
+        "mousekey": false,
+        "nkro": false
+    },
+    "layouts": {
+        "LAYOUT": {
+            "layout": [
+                { "matrix": [0, 0], "x": 0, "y": 0 }
+            ]
+        }
+    }
+}
