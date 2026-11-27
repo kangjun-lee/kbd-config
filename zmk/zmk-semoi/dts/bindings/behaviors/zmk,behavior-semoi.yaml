@@ -1,0 +1,20 @@
+description: |
+  Semoi (세벌식 모아치기 e) chord input typed as Dubeolsik keystrokes.
+  Bind letter keys as `&sm A`, and `&sm BSPC` to delete the last syllable.
+
+compatible: "zmk,behavior-semoi"
+
+include: one_param.yaml
+
+properties:
+  defer-ms:
+    type: int
+    default: 30
+    description: Time after the first key release that ends a chord (qmk-semoi SEMOI_DEFER_TIME).
+  timeout-ms:
+    type: int
+    default: 300
+    description: A chord whose last press is older than this is dropped (qmk-semoi SEMOI_TIMEOUT_MS).
+  complete-compose:
+    type: boolean
+    description: Tap Right after an initial+vowel syllable (qmk-semoi SEMOI_COMPLETE_COMPOSE).

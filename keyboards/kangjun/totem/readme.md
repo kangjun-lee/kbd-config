@@ -19,23 +19,20 @@ A 38-key column-staggered split keyboard by GEIST, with custom keymap ported fro
 ## Build
 
 ```bash
-make totem
+mise run build totem
 ```
 
 ## Flash
 
 First time (set handedness):
 ```bash
-# Left half
-qmk flash -kb kangjun/totem -km default -bl uf2-split-left
-
-# Right half
-qmk flash -kb kangjun/totem -km default -bl uf2-split-right
+mise run flash totem left
+mise run flash totem right
 ```
 
 Subsequent flashes:
 ```bash
-make flash-totem
+mise run flash totem
 ```
 
 ## Layout

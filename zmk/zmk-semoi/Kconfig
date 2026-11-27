@@ -1,0 +1,11 @@
+config ZMK_BEHAVIOR_SEMOI
+    bool
+    default y
+    depends on DT_HAS_ZMK_BEHAVIOR_SEMOI_ENABLED
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+config ZMK_BEHAVIOR_SEMOI_SHORTCUTS
+    bool "Semoi word shortcuts (약어)"
+    help
+      Type whole words for the chords listed in semoi_shortcut.h
+      (qmk-semoi's SEMOI_SHORTCUTS_ENABLE). Adds about 35 KiB of flash.

@@ -1,0 +1,9 @@
+/ {
+    behaviors {
+        /omit-if-no-ref/ sm: semoi {
+            compatible = "zmk,behavior-semoi";
+            #binding-cells = <1>;
+            display-name = "Semoi";
+        };
+    };
+};
