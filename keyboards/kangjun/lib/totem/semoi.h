@@ -18,3 +18,6 @@ typedef struct {
 
 void matrix_scan_semoi(void);
 bool process_record_semoi(uint16_t keycode, keyrecord_t *record);
+// Emit up to eight literal Semoi keys synchronously, without word shortcuts.
+// Replaces pending input; count == 0 discards it without emitting anything.
+void semoi_type_chord(const uint8_t *keys, uint8_t count);

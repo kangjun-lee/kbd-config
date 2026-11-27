@@ -37,7 +37,95 @@ enum {
   TMUX_Z,  // Ctrl+b, z (zoom)
   TMUX_PS, // Ctrl+b, ( (prev session)
   TMUX_NS, // Ctrl+b, ) (next session)
+  OH_ENTER,
+  OH_STAGE,
+  OH_Q, OH_W, OH_E, OH_R, OH_T,
+  OH_A, OH_S, OH_D, OH_F, OH_G,
+  OH_Z, OH_X, OH_C, OH_V, OH_B,
+  OH_FINAL_SS,
 };
+
+enum { LAYER_ONEHAND = LAYER_CONFIG + 1 };
+
+static bool onehand_initial = true;
+static uint16_t onehand_held;
+static uint16_t onehand_chord;
+static totem_language_t onehand_previous_language;
+static uint32_t onehand_last_activity;
+
+// Physical left-hand QWERTY positions; initials mirror the right hand.
+static const uint8_t PROGMEM onehand_keys[2][16] = {
+    {KC_Q, KC_W, KC_E, KC_R, KC_T, KC_A, KC_S, KC_D,
+     KC_F, KC_G, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_SCLN},
+    {KC_NO, KC_O, KC_I, KC_U, KC_Y, KC_NO, KC_L, KC_K,
+     KC_J, KC_H, KC_NO, KC_NO, KC_NO, KC_M, KC_N, KC_NO},
+};
+
+static void onehand_finish_chord(void) {
+  uint8_t keys[8];
+  uint8_t count = 0;
+  for (uint8_t i = 0; i < 16; i++) {
+    if (!(onehand_chord & ((uint16_t)1 << i))) continue;
+    uint8_t key = pgm_read_byte(&onehand_keys[onehand_initial][i]);
+    if (key == KC_NO) continue;
+    if (count == ARRAY_SIZE(keys)) {
+      onehand_chord = 0;
+      return;
+    }
+    keys[count++] = key;
+  }
+  onehand_chord = 0;
+  if (count) {
+    semoi_type_chord(keys, count);
+    onehand_initial = !onehand_initial;
+  }
+}
+
+static bool process_onehand(uint16_t keycode, keyrecord_t *record) {
+  bool active = layer_state_is(LAYER_ONEHAND);
+  if (keycode == OH_ENTER) {
+    if (record->event.pressed && !active) {
+      layer_state_t previous_layers = layer_state;
+      onehand_previous_language = get_language();
+      onehand_initial = true;
+      onehand_held = onehand_chord = 0;
+      semoi_type_chord(NULL, 0);
+      set_language(LANG_KO);
+      layer_state_set(previous_layers | ((layer_state_t)1 << LAYER_ONEHAND));
+    }
+    return false;
+  }
+  if (keycode == OH_STAGE) {
+    // Do not reinterpret a chord whose keys are still held.
+    if (active && record->event.pressed && !onehand_held) {
+      onehand_initial = !onehand_initial;
+    }
+    return false;
+  }
+  if (keycode >= OH_Q && keycode <= OH_FINAL_SS) {
+    if (!active) return false; // Consume releases after the exit chord.
+    uint16_t bit = (uint16_t)1 << (keycode - OH_Q);
+    if (record->event.pressed) {
+      onehand_held |= bit;
+      onehand_chord |= bit;
+      if ((onehand_held & 0x0F) == 0x0F) {
+        layer_state_t previous_layers =
+            layer_state & ~((layer_state_t)1 << LAYER_ONEHAND);
+        onehand_held = onehand_chord = 0;
+        semoi_type_chord(NULL, 0);
+        set_language(onehand_previous_language);
+        layer_state_set(previous_layers);
+      }
+    } else {
+      onehand_held &= ~bit;
+      if (!onehand_held) onehand_finish_chord();
+    }
+    return false;
+  }
+  // Preserve releases of layer-taps held before entering the overlay.
+  if (active && record->event.pressed) return false;
+  return true;
+}
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -71,7 +159,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [LAYER_NAVIGATION] = LAYOUT_wrapper(
-        _______, _______, _______, _______, _______,      _______, LCMD(LOPT(KC_LEFT)), LCMD(LOPT(KC_DOWN)), LCMD(LOPT(KC_UP)), LCMD(LOPT(KC_RGHT)),
+        OH_ENTER, _______, _______, _______, _______,      _______, LCMD(LOPT(KC_LEFT)), LCMD(LOPT(KC_DOWN)), LCMD(LOPT(KC_UP)), LCMD(LOPT(KC_RGHT)),
         ______________HOME_ROW_GACS_L______________,      KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_CAPS,
         TG(LAYER_NAVIGATION), _______, _______, _______, _______, _______, KC_INS, KC_HOME, KC_PGDN, KC_PGUP, KC_END, _______,
                           KC_MUTE, KC_MPLY, _______,      KC_ENT,  KC_BSPC, _______
@@ -111,10 +199,32 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         TG(LAYER_POINTER), _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, TG(LAYER_POINTER),
                           TG(LAYER_WM), TG(LAYER_NAVIGATION), TG(LAYER_FUNCTION), TG(LAYER_SYMBOLS), TG(LAYER_NUMERAL), _______
     ),
+
+    [LAYER_ONEHAND] = LAYOUT_wrapper(
+        OH_Q, OH_W, OH_E, OH_R, OH_T,                  KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        OH_A, OH_S, OH_D, OH_F, OH_G,                  KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        OH_STAGE, OH_Z, OH_X, OH_C, OH_V, OH_B,        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+                          OH_FINAL_SS, KC_SPC, KC_BSPC,  KC_NO, KC_NO, KC_NO
+    ),
 };
 // clang-format on
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  if (layer_state_is(LAYER_ONEHAND)) {
+    onehand_last_activity = timer_read32();
+  }
+  if (layer_state_is(LAYER_ONEHAND) &&
+      (keycode == KC_SPC || keycode == KC_BSPC)) {
+    // Commit any overlapping chord before the edit; bypass other layer handlers.
+    if (record->event.pressed) {
+      if (onehand_chord) onehand_finish_chord();
+      if (keycode == KC_BSPC) onehand_initial = true;
+    }
+    return true;
+  }
+  if (!process_onehand(keycode, record)) {
+    return false;
+  }
   if (!process_record_totem(keycode, record)) {
     return false;
   }
@@ -239,6 +349,10 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 void matrix_scan_user(void) {
   select_word_task();
   matrix_scan_totem();
+  if (layer_state_is(LAYER_ONEHAND) && !onehand_initial && !onehand_held &&
+      timer_elapsed32(onehand_last_activity) >= ONEHAND_IDLE_TIMEOUT_MS) {
+    onehand_initial = true;
+  }
 }
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
@@ -252,6 +366,9 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
 
 bool combo_should_trigger(uint16_t combo_index, combo_t *combo,
                           uint16_t keycode, keyrecord_t *record) {
+  if (layer_state_is(LAYER_ONEHAND)) {
+    return false;
+  }
   uprintf("combo: %d, layer: %d\n", combo_index, get_highest_layer(layer_state));
 
   bool is_lang_combo = (combo_index == to_en_qwerty ||

@@ -225,157 +225,194 @@ static bool update_recent_keys(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-static uint32_t check_and_type_semoi(uint32_t trigger_time, void *cb_arg) {
-    uint16_t cycle_num = (uint16_t)(uintptr_t)cb_arg;
+static uint32_t type_semoi_buffer(uint16_t cycle_num, bool shortcuts) {
 
-    sort_recent_keys();
+  sort_recent_keys();
 
-    // --- 약어 입력 처리 ---
-    {
+  // --- 약어 입력 처리 ---
+  {
 #ifdef SEMOI_SHORTCUTS_ENABLE
-        int recent_size = 0;
-        while (recent_size < SEMOI_BUFFER_SIZE && recent_keys[recent_size] != KC_NO) {
-            recent_size++;
+    if (shortcuts) {
+      int recent_size = 0;
+      while (recent_size < SEMOI_BUFFER_SIZE &&
+             recent_keys[recent_size] != KC_NO) {
+        recent_size++;
+      }
+
+      const SemoiShortcut *target_shortcut = NULL;
+      int shortcut_search_start = semoi_shortcut_index[recent_size - 1];
+      int shortcut_search_end = semoi_shortcut_index[recent_size];
+
+      for (int i = shortcut_search_start; i < shortcut_search_end; i++) {
+        const SemoiShortcut *shortcut = &semoi_shortcut[i];
+        bool is_match = true;
+
+        for (int j = 0; j < recent_size; j++) {
+          if (shortcut->shortcuts[j] != recent_keys[j]) {
+            is_match = false;
+            break;
+          }
+        }
+        if (is_match) {
+          target_shortcut = shortcut;
+          break;
+        }
+      }
+
+      if (target_shortcut != NULL) {
+        DEBUG_PRINT("#9(semoi-shortcut)>");
+        for (int i = 0; i < recent_size; i++) {
+          DEBUG_PRINT("%c", keycode_to_char(recent_keys[i]));
+        }
+        DEBUG_PRINT(" ");
+
+        bs_count = 0;
+
+        int last_chosung_index = -1, i = 0;
+        bool no_duplicate_moum = false;
+
+        for (i = 0; i < ARRAY_SIZE(target_shortcut->dubelsik); i++) {
+          if (target_shortcut->dubelsik[i] == 0)
+            break;
+
+          SemoiType keycode_type = get_keycode_type_dubeolski(
+              target_shortcut->dubelsik[i] & ~SHIFT_MASK);
+          if (keycode_type == 0) {
+            bs_count++;
+            last_chosung_index = -1;
+          } else if (keycode_type == DUBEOLSIK_JAUM) {
+            no_duplicate_moum = false;
+          } else if (keycode_type == DUBEOLSIK_MOUM && !no_duplicate_moum) {
+            no_duplicate_moum = true;
+            last_chosung_index = i;
+            bs_count++;
+          }
+
+          if (target_shortcut->dubelsik[i] & SHIFT_MASK) {
+            tap_code16(LSFT(target_shortcut->dubelsik[i] & ~SHIFT_MASK));
+            DEBUG_PRINT("%c", keycode_to_char(LSFT(
+                                  target_shortcut->dubelsik[i] & ~SHIFT_MASK)));
+          } else {
+            tap_code16(target_shortcut->dubelsik[i]);
+            DEBUG_PRINT("%c", keycode_to_char(target_shortcut->dubelsik[i]));
+          }
         }
 
-        const SemoiShortcut *target_shortcut       = NULL;
-        int                  shortcut_search_start = semoi_shortcut_index[recent_size - 1];
-        int                  shortcut_search_end   = semoi_shortcut_index[recent_size];
-
-        for (int i = shortcut_search_start; i < shortcut_search_end; i++) {
-            const SemoiShortcut *shortcut = &semoi_shortcut[i];
-            bool                 is_match = true;
-
-            for (int j = 0; j < recent_size; j++) {
-                if (shortcut->shortcuts[j] != recent_keys[j]) {
-                    is_match = false;
-                    break;
-                }
-            }
-            if (is_match) {
-                target_shortcut = shortcut;
-                break;
-            }
-        }
-
-        if (target_shortcut != NULL) {
-            DEBUG_PRINT("#9(semoi-shortcut)>");
-            for (int i = 0; i < recent_size; i++) {
-                DEBUG_PRINT("%c", keycode_to_char(recent_keys[i]));
-            }
-            DEBUG_PRINT(" ");
-
-            bs_count = 0;
-
-            int  last_chosung_index = -1, i = 0;
-            bool no_duplicate_moum = false;
-
-            for (i = 0; i < ARRAY_SIZE(target_shortcut->dubelsik); i++) {
-                if (target_shortcut->dubelsik[i] == 0) break;
-
-                SemoiType keycode_type = get_keycode_type_dubeolski(target_shortcut->dubelsik[i] & ~SHIFT_MASK);
-                if (keycode_type == 0) {
-                    bs_count++;
-                    last_chosung_index = -1;
-                } else if (keycode_type == DUBEOLSIK_JAUM) {
-                    no_duplicate_moum = false;
-                } else if (keycode_type == DUBEOLSIK_MOUM && !no_duplicate_moum) {
-                    no_duplicate_moum  = true;
-                    last_chosung_index = i;
-                    bs_count++;
-                }
-
-                if (target_shortcut->dubelsik[i] & SHIFT_MASK) {
-                    tap_code16(LSFT(target_shortcut->dubelsik[i] & ~SHIFT_MASK));
-                    DEBUG_PRINT("%c", keycode_to_char(LSFT(target_shortcut->dubelsik[i] & ~SHIFT_MASK)));
-                } else {
-                    tap_code16(target_shortcut->dubelsik[i]);
-                    DEBUG_PRINT("%c", keycode_to_char(target_shortcut->dubelsik[i]));
-                }
-            }
-
-            if (last_chosung_index != -1) {
-                bs_count += i - last_chosung_index;
-            }
-
-            DEBUG_PRINT("\n");
-            clear_recent_keys();
-            return 0;
-        }
-#endif
-    };
-
-    // --- 일반 입력 처리 ---
-    {
-        bool      is_processed = false;
-        uint16_t  chosung = 0, jungsung = 0, jungsung2 = 0, jongseong = 0, jongseong2 = 0;
-        SemoiType recent_types[SEMOI_BUFFER_SIZE];
-
-        for (int i = 0; i < SEMOI_BUFFER_SIZE; i++) {
-            recent_types[i] = get_keycode_type(recent_keys[i]);
-        }
-
-        for (int i = 0; i < ARRAY_SIZE(semoi_keymap); i++) {
-            const SemoiLayout *target       = &semoi_keymap[i];
-            int                match_count  = 0;
-            bool               is_match_all = true;
-
-            for (int j = 0; j < SEMOI_BUFFER_SIZE && recent_keys[j] != KC_NO; j++) {
-                if (recent_types[j] != target->type) continue; // 초성/중성/종성 일치하는 타입만 확인
-
-                if (recent_keys[j] == target->from[0] || recent_keys[j] == target->from[1] || recent_keys[j] == target->from[2]) {
-                    match_count++;
-                } else {
-                    is_match_all = false;
-                    break;
-                }
-            }
-
-            const int required_match_count = (target->from[2] != 0 ? 3 : (target->from[1] != 0 ? 2 : 1));
-            if (is_match_all && match_count == required_match_count) {
-                DEBUG_PRINT("semoi(%d): match(index: %d) - %c %c %c\n", cycle_num, i, keycode_to_char(target->from[0]), keycode_to_char(target->from[1]), keycode_to_char(target->from[2]));
-
-                is_processed = true;
-                switch (target->type) {
-                    case CHOSUNG_TYPE:
-                        chosung = target->to[0];
-                        break;
-                    case JUNGSUNG_TYPE:
-                        jungsung  = target->to[0];
-                        jungsung2 = target->to[1];
-                        break;
-                    case JONGSEONG_TYPE:
-                        jongseong  = target->to[0];
-                        jongseong2 = target->to[1];
-                        break;
-                    default:
-                        break;
-                }
-            }
-        }
-
-        if (!is_processed) return 0;
-
-        DEBUG_PRINT("semoi(%d): chosung: %c, jungsung: %c, jongseong: %c\n", cycle_num, keycode_to_char(chosung), keycode_to_char(jungsung), keycode_to_char(jongseong));
-        DEBUG_PRINT("#9(semoi-type)>");
-
-        uint16_t components[] = {chosung, jungsung, jungsung2, jongseong, jongseong2};
-        for (int i = 0; i < 5; i++) {
-            if (components[i] == 0) continue;
-            bs_count = i == 0 ? 1 : bs_count + 1; // 초성 이후 백스페이스 카운트 증가
-            DEBUG_PRINT("%c", keycode_to_char(components[i]));
-            tap_code16(components[i]);
+        if (last_chosung_index != -1) {
+          bs_count += i - last_chosung_index;
         }
 
         DEBUG_PRINT("\n");
-
-        bool is_single_typing = (chosung != 0 && jungsung == 0 && jongseong == 0) || (chosung == 0 && jungsung != 0 && jongseong == 0) || (chosung == 0 && jungsung == 0 && jongseong != 0);
-        if (is_single_typing) bs_count = 0;
-
         clear_recent_keys();
-    };
+        return 0;
+      }
+    }
+#endif
+  };
 
-    return 0;
+  // --- 일반 입력 처리 ---
+  {
+    bool is_processed = false;
+    uint16_t chosung = 0, jungsung = 0, jungsung2 = 0, jongseong = 0,
+             jongseong2 = 0;
+    SemoiType recent_types[SEMOI_BUFFER_SIZE];
+
+    for (int i = 0; i < SEMOI_BUFFER_SIZE; i++) {
+      recent_types[i] = get_keycode_type(recent_keys[i]);
+    }
+
+    for (int i = 0; i < ARRAY_SIZE(semoi_keymap); i++) {
+      const SemoiLayout *target = &semoi_keymap[i];
+      int match_count = 0;
+      bool is_match_all = true;
+
+      for (int j = 0; j < SEMOI_BUFFER_SIZE && recent_keys[j] != KC_NO; j++) {
+        if (recent_types[j] != target->type)
+          continue; // 초성/중성/종성 일치하는 타입만 확인
+
+        if (recent_keys[j] == target->from[0] ||
+            recent_keys[j] == target->from[1] ||
+            recent_keys[j] == target->from[2]) {
+          match_count++;
+        } else {
+          is_match_all = false;
+          break;
+        }
+      }
+
+      const int required_match_count =
+          (target->from[2] != 0 ? 3 : (target->from[1] != 0 ? 2 : 1));
+      if (is_match_all && match_count == required_match_count) {
+        DEBUG_PRINT("semoi(%d): match(index: %d) - %c %c %c\n", cycle_num, i,
+                    keycode_to_char(target->from[0]),
+                    keycode_to_char(target->from[1]),
+                    keycode_to_char(target->from[2]));
+
+        is_processed = true;
+        switch (target->type) {
+        case CHOSUNG_TYPE:
+          chosung = target->to[0];
+          break;
+        case JUNGSUNG_TYPE:
+          jungsung = target->to[0];
+          jungsung2 = target->to[1];
+          break;
+        case JONGSEONG_TYPE:
+          jongseong = target->to[0];
+          jongseong2 = target->to[1];
+          break;
+        default:
+          break;
+        }
+      }
+    }
+
+    if (!is_processed)
+      return 0;
+
+    DEBUG_PRINT("semoi(%d): chosung: %c, jungsung: %c, jongseong: %c\n",
+                cycle_num, keycode_to_char(chosung), keycode_to_char(jungsung),
+                keycode_to_char(jongseong));
+    DEBUG_PRINT("#9(semoi-type)>");
+
+    uint16_t components[] = {chosung, jungsung, jungsung2, jongseong,
+                             jongseong2};
+    for (int i = 0; i < 5; i++) {
+      if (components[i] == 0)
+        continue;
+      bs_count = i == 0 ? 1 : bs_count + 1; // 초성 이후 백스페이스 카운트 증가
+      DEBUG_PRINT("%c", keycode_to_char(components[i]));
+      tap_code16(components[i]);
+    }
+
+    DEBUG_PRINT("\n");
+
+    bool is_single_typing = (chosung != 0 && jungsung == 0 && jongseong == 0) ||
+                            (chosung == 0 && jungsung != 0 && jongseong == 0) ||
+                            (chosung == 0 && jungsung == 0 && jongseong != 0);
+    if (is_single_typing)
+      bs_count = 0;
+
+    clear_recent_keys();
+  };
+
+  return 0;
+}
+
+static uint32_t check_and_type_semoi(uint32_t trigger_time, void *cb_arg) {
+    return type_semoi_buffer((uint16_t)(uintptr_t)cb_arg, true);
+}
+
+void semoi_type_chord(const uint8_t *keys, uint8_t count) {
+    clear_recent_keys();
+    bs_count = 0;
+    if (count == 0 || count > SEMOI_BUFFER_SIZE) return;
+    for (uint8_t i = 0; i < count; i++) {
+        recent_keys[i] = keys[i];
+    }
+    // One-handed stages are literal jamo, not whole-word shortcuts.
+    type_semoi_buffer(0, false);
+    clear_recent_keys();
 }
 
 #ifdef SEMOI_BACKSPACE_ENABLE
