@@ -1,7 +1,7 @@
 // Reads the BLE Battery Level (0x2A19) of a connected TOTEM over CoreBluetooth.
 // macOS does not surface battery levels of non-Apple BLE keyboards, so this asks the keyboard directly.
-// Each Battery Service is printed in order: the central (left) first, then any proxied peripherals
-// (CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY).
+// The central's own Battery Service comes first (L); ZMK's proxy service for the right half follows (R,
+// CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY). Reads complete out of order, so lines print at the end.
 import CoreBluetooth
 import Foundation
 
@@ -14,6 +14,8 @@ final class Reader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var central: CBCentralManager!
     var peripherals: [CBPeripheral] = []
     var pending = 0
+    var labels: [CBCharacteristic: (rank: Int, label: String)] = [:]
+    var lines: [(rank: Int, text: String)] = []
 
     override init() {
         super.init()
@@ -44,23 +46,33 @@ final class Reader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor s: CBService, error: Error?) {
         let chars = (s.characteristics ?? []).filter { $0.uuid == batteryLevel }
+        let services = (p.services ?? []).filter { $0.uuid == batteryService }
+        let serviceIndex = services.firstIndex(of: s) ?? 0
+        let peripheralIndex = peripherals.firstIndex(of: p) ?? 0
+        for (i, ch) in chars.enumerated() {
+            labels[ch] = ((peripheralIndex * 16 + serviceIndex) * 16 + i, serviceIndex == 0 ? "L" : "R")
+        }
         pending += chars.count - 1
         for ch in chars { p.readValue(for: ch) }
         finishIfDone()
     }
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
+        let (rank, label) = labels[ch] ?? (Int.max, "?")
+        let name = p.name ?? "?"
         if let error {
-            print("\(p.name ?? "?"): read failed: \(error.localizedDescription)")
+            lines.append((rank, "\(name) \(label): read failed: \(error.localizedDescription)"))
         } else if let level = ch.value?.first {
-            print("\(p.name ?? "?"): \(level)%")
+            lines.append((rank, "\(name) \(label): \(level)%"))
         }
         pending -= 1
         finishIfDone()
     }
 
     func finishIfDone() {
-        if pending <= 0 { exit(0) }
+        guard pending <= 0 else { return }
+        for line in lines.sorted(by: { $0.rank < $1.rank }) { print(line.text) }
+        exit(0)
     }
 }
 

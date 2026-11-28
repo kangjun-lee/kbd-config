@@ -1,0 +1,358 @@
+/*
+ * TOTEM keymap, ported from qmk/keyboards/totem/keymaps/default (QMK).
+ *
+ * Key positions:
+ *
+ *          0  1  2  3  4      5  6  7  8  9
+ *         10 11 12 13 14     15 16 17 18 19
+ *     20  21 22 23 24 25     26 27 28 29 30  31
+ *               32 33 34     35 36 37
+ */
+
+// QMK default mouse keys: 8 * MOUSEKEY_MAX_SPEED 10 counts every 20 ms = 4000 counts/s.
+#define ZMK_POINTING_DEFAULT_MOVE_VAL 4000
+// Scroll notches per second (ZMK default 10).
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 20
+
+#include <behaviors.dtsi>
+#include <behaviors/semoi.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
+#include <input/processors.dtsi>
+
+#define BASE 0
+#define SEMOI 1
+#define COLEMAK 2
+#define FUNCTION 3
+#define NAVIGATION 4
+#define WM 5
+#define POINTER 6
+#define NUMERAL 7
+#define SYMBOLS 8
+#define CONFIG 9
+#define SNIPER 10
+
+// Host input-source shortcuts (Hyper+F9/F10/F11).
+#define HYPR(key) LC(LS(LA(LG(key))))
+
+// QMK: TAPPING_TERM 150, default (tap-preferred) mod-tap decision, QUICK_TAP_TERM 0.
+#define HOLD_TAP_TIMING                                                                            \
+    flavor = "tap-preferred";                                                                      \
+    tapping-term-ms = <150>;
+
+&mt { HOLD_TAP_TIMING };
+&lt { HOLD_TAP_TIMING };
+
+// The QMK totem keymap ran Semoi with a 70 ms chord window.
+&sm { defer-ms = <70>; };
+
+// QMK default mouse keys reach full speed after MOUSEKEY_TIME_TO_MAX 30 * 20 ms.
+&mmv { time-to-max-speed-ms = <600>; };
+
+// SNIPER layer (hold C on POINTER): mouse movement at 1/4 speed, scrolling at 1/2.
+&mmv_input_listener {
+    sniper {
+        layers = <SNIPER>;
+        input-processors = <&zip_xy_scaler 1 4>;
+    };
+};
+
+&msc_input_listener {
+    sniper {
+        layers = <SNIPER>;
+        input-processors = <&zip_scroll_scaler 1 2>;
+    };
+};
+
+/ {
+    macros {
+        // Macros run synchronously (0 ms) so their output stays ordered with other keys.
+
+        lang_ko: lang_ko {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &to SEMOI &kp HYPR(F9)>;
+        };
+
+        lang_en: lang_en {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &to COLEMAK &kp HYPR(F10)>;
+        };
+
+        lang_jp: lang_jp {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &to COLEMAK &kp HYPR(F11)>;
+        };
+
+        // Escape always returns to English first (vim-friendly).
+        esc_en: esc_en {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_tap &to COLEMAK &kp HYPR(F10) &kp ESC>;
+        };
+
+        // Modifier that also shows Colemak while held, so Semoi-layer shortcuts use English keys.
+        mod_cmk: mod_cmk {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings
+                = <&macro_press &mo COLEMAK>
+                , <&macro_param_1to1 &macro_press &kp MACRO_PLACEHOLDER>
+                , <&macro_pause_for_release>
+                , <&macro_param_1to1 &macro_release &kp MACRO_PLACEHOLDER>
+                , <&macro_release &mo COLEMAK>
+                ;
+        };
+
+        // Window-manager chord: the key held together with F13.
+        wm: wm {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings
+                = <&macro_press &kp F13>
+                , <&macro_param_1to1 &macro_press &kp MACRO_PLACEHOLDER>
+                , <&macro_pause_for_release>
+                , <&macro_param_1to1 &macro_release &kp MACRO_PLACEHOLDER>
+                , <&macro_release &kp F13>
+                ;
+        };
+
+        // tmux prefix (Ctrl+B) followed by a key.
+        tmux: tmux {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings
+                = <&macro_tap &kp LC(B)>
+                , <&macro_param_1to1 &macro_tap &kp MACRO_PLACEHOLDER>
+                ;
+        };
+
+        // macOS select word; hold to extend through key repeat.
+        selword: selword {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings
+                = <&macro_tap &kp LA(RIGHT) &kp LA(LEFT)>
+                , <&macro_press &kp LS(LA(RIGHT))>
+                , <&macro_pause_for_release>
+                , <&macro_release &kp LS(LA(RIGHT))>
+                ;
+        };
+    };
+
+    behaviors {
+        // Home-row mod with a Semoi tap.
+        hm_sm: hm_sm {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&kp>, <&sm>;
+        };
+
+        // Home-row mod with a Semoi tap; holding also activates Colemak.
+        hm_smc: hm_smc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&mod_cmk>, <&sm>;
+        };
+
+        // Layer-tap with a Semoi tap (also `&lt_sm NUMERAL BSPC` for syllable Backspace).
+        lt_sm: lt_sm {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&mo>, <&sm>;
+        };
+
+        // Escape layer-tap: hold for WM, tap for English + Escape.
+        lt_esc: lt_esc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&mo>, <&esc_en>;
+        };
+
+        hm_wm: hm_wm {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&kp>, <&wm>;
+        };
+
+        hm_tmux: hm_tmux {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            HOLD_TAP_TIMING
+            bindings = <&kp>, <&tmux>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        // QMK COMBO_TERM 20; language combos are off while the pointer layer is on top.
+        to_en {
+            timeout-ms = <20>;
+            key-positions = <17 18>;
+            bindings = <&lang_en>;
+            layers = <BASE SEMOI COLEMAK FUNCTION NAVIGATION WM NUMERAL SYMBOLS CONFIG>;
+        };
+
+        to_ko {
+            timeout-ms = <20>;
+            key-positions = <17 27>;
+            bindings = <&lang_ko>;
+            layers = <BASE SEMOI COLEMAK FUNCTION NAVIGATION WM NUMERAL SYMBOLS CONFIG>;
+        };
+
+        to_jp {
+            timeout-ms = <20>;
+            key-positions = <17 26>;
+            bindings = <&lang_jp>;
+            layers = <BASE SEMOI COLEMAK FUNCTION NAVIGATION WM NUMERAL SYMBOLS CONFIG>;
+        };
+
+        to_pointer {
+            timeout-ms = <20>;
+            key-positions = <7 8>;
+            bindings = <&tog POINTER>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            display-name = "Base";
+            bindings = <
+                &kp Q       &kp W       &kp E       &kp R       &kp T            &kp Y       &kp U       &kp I       &kp O       &kp P
+                &kp A       &kp S       &kp D       &kp F       &kp G            &kp H       &kp J       &kp K       &kp L       &kp SEMI
+&mo POINTER     &kp Z       &kp X       &kp C       &kp V       &kp B            &kp N       &kp M       &kp COMMA   &kp DOT     &kp FSLH    &lang_en
+                       &lt_esc WM 0 &lt NAVIGATION SPACE &lt POINTER TAB     &lt SYMBOLS RET &lt NUMERAL BSPC &selword
+            >;
+        };
+
+        semoi_layer {
+            display-name = "Semoi";
+            bindings = <
+                &sm Q              &sm W             &sm E               &sm R            &sm T     &sm Y     &sm U            &sm I              &sm O            &kp P
+                &hm_smc LGUI A     &hm_smc LALT S    &hm_smc LCTRL D     &hm_sm LSHFT F   &sm G     &sm H     &hm_sm RSHFT J   &hm_smc RCTRL K    &hm_smc LALT L   &hm_smc RGUI SEMI
+&mo FUNCTION    &lt_sm POINTER Z   &sm X             &sm C               &sm V            &sm B     &sm N     &sm M            &kp COMMA          &sm DOT          &lt POINTER FSLH   &lang_en
+                       &lt_esc WM 0 &lt NAVIGATION SPACE &lt POINTER TAB     &lt SYMBOLS RET &lt_sm NUMERAL BSPC &lang_en
+            >;
+        };
+
+        colemak_layer {
+            display-name = "Colemak";
+            bindings = <
+                &kp Q          &kp W          &kp F           &kp P           &kp B     &kp J     &kp L           &kp U           &kp Y          &kp SEMI
+                &mt LGUI A     &mt LALT R     &mt LCTRL S     &mt LSHFT T     &kp G     &kp M     &mt RSHFT N     &mt RCTRL E     &mt LALT I     &mt RGUI O
+&mo FUNCTION    &lt POINTER Z  &kp X          &kp C           &kp D           &kp V     &kp K     &kp H           &kp COMMA       &kp DOT        &lt POINTER FSLH   &lang_ko
+                       &lt_esc WM 0 &lt NAVIGATION SPACE &lt POINTER TAB     &lt SYMBOLS RET &lt NUMERAL BSPC &lang_ko
+            >;
+        };
+
+        function_layer {
+            display-name = "Function";
+            bindings = <
+                &kp PSCRN        &kp F7      &kp F8      &kp F9      &kp F12          &trans      &trans      &kp C_BRI_DN &kp C_BRI_UP &trans
+                &kp SLCK         &kp F4      &kp F5      &kp F6      &kp F11          &kp C_STOP  &kp C_PREV  &kp C_VOL_DN &kp C_VOL_UP &kp C_NEXT
+&tog FUNCTION   &kp PAUSE_BREAK  &kp F1      &kp F2      &kp F3      &kp F10          &trans      &trans      &trans       &trans       &trans      &mo CONFIG
+                                             &trans      &trans      &trans           &kp C_MUTE  &kp C_PP    &trans
+            >;
+        };
+
+        navigation_layer {
+            display-name = "Navigation";
+            bindings = <
+                &trans      &trans      &trans      &trans      &trans           &trans      &kp LG(LA(LEFT)) &kp LG(LA(DOWN)) &kp LG(LA(UP)) &kp LG(LA(RIGHT))
+                &kp LGUI    &kp LALT    &kp LCTRL   &kp LSHFT   &trans           &kp LEFT    &kp DOWN    &kp UP      &kp RIGHT   &kp CAPS
+&tog NAVIGATION &trans      &trans      &trans      &trans      &trans           &kp INS     &kp HOME    &kp PG_DN   &kp PG_UP   &kp END     &trans
+                                        &kp C_MUTE  &kp C_PP    &trans           &kp RET     &kp BSPC    &trans
+            >;
+        };
+
+        wm_layer {
+            display-name = "WM";
+            bindings = <
+                &wm Q          &wm W          &wm E           &wm R           &wm T     &wm Y     &wm U           &wm I           &wm O          &wm P
+                &hm_wm LGUI A  &hm_wm LALT S  &hm_wm LCTRL D  &hm_wm LSHFT F  &wm G     &wm H     &hm_wm RSHFT J  &hm_wm RCTRL K  &hm_wm LALT L  &hm_wm RGUI SEMI
+&trans          &wm Z          &wm X          &wm C           &wm V           &wm B     &wm N     &wm M           &wm COMMA       &wm DOT        &wm FSLH   &trans
+                                              &trans          &trans          &trans    &trans    &trans          &trans
+            >;
+        };
+
+        pointer_layer {
+            display-name = "Pointer";
+            bindings = <
+                &trans      &trans      &trans      &trans      &trans           &trans      &trans          &mmv MOVE_UP    &tog POINTER     &trans
+                &kp LGUI    &kp LALT    &kp LCTRL   &kp LSHFT   &trans           &trans      &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &trans
+&tog POINTER    &trans      &trans      &mo SNIPER  &trans      &trans           &trans      &trans          &msc SCRL_DOWN  &msc SCRL_UP     &trans      &tog POINTER
+                                        &mkp RCLK   &mkp LCLK   &mkp MCLK        &mkp MCLK   &mkp LCLK       &trans
+            >;
+        };
+
+        numeral_layer {
+            display-name = "Numeral";
+            bindings = <
+                &kp LBKT    &kp N7      &kp N8      &kp N9      &kp RBKT         &trans      &trans                 &hm_tmux RCTRL UP      &trans                 &trans
+                &kp SQT     &kp N4      &kp N5      &kp N6      &kp EQUAL        &trans      &hm_tmux RSHFT LEFT    &hm_tmux RSHFT DOWN    &hm_tmux LALT RIGHT    &hm_tmux RGUI Z
+&tog NUMERAL    &kp GRAVE   &kp N1      &kp N2      &kp N3      &kp BSLH         &trans      &tmux LPAR             &tmux P                &tmux N                &tmux RPAR   &bootloader
+                                        &kp DOT     &kp N0      &kp MINUS        &trans      &trans                 &trans
+            >;
+        };
+
+        symbols_layer {
+            display-name = "Symbols";
+            bindings = <
+                &kp LBRC    &kp AMPS    &kp STAR    &kp LPAR    &kp RBRC         &trans      &trans      &trans      &trans      &trans
+                &kp DQT     &kp DLLR    &kp PRCNT   &kp CARET   &kp PLUS         &trans      &kp LSHFT   &kp LCTRL   &kp LALT    &kp LGUI
+&tog SYMBOLS    &kp TILDE   &kp EXCL    &kp AT      &kp HASH    &kp PIPE         &trans      &trans      &trans      &trans      &trans      &trans
+                                        &kp LPAR    &kp RPAR    &kp UNDER        &trans      &trans      &trans
+            >;
+        };
+
+        // Bluetooth/config: hold the left outer key (FUNCTION), then the right outer key.
+        config_layer {
+            display-name = "Config";
+            bindings = <
+                &to SEMOI       &bootloader     &sys_reset      &trans          &trans           &trans          &trans          &trans          &sys_reset      &bootloader
+                &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4     &bt BT_CLR      &out OUT_USB    &out OUT_BLE    &trans          &trans
+&tog POINTER    &trans          &trans          &trans          &trans          &trans           &trans          &trans          &trans          &trans          &trans      &tog POINTER
+                                                &tog WM         &tog NAVIGATION &tog FUNCTION    &tog SYMBOLS    &tog NUMERAL    &trans
+            >;
+        };
+
+        // Held from POINTER; slows mouse keys through the listener overrides above.
+        sniper_layer {
+            display-name = "Sniper";
+            bindings = <
+                &trans      &trans      &trans      &trans      &trans           &trans      &trans      &trans      &trans      &trans
+                &trans      &trans      &trans      &trans      &trans           &trans      &trans      &trans      &trans      &trans
+&trans          &trans      &trans      &trans      &trans      &trans           &trans      &trans      &trans      &trans      &trans      &trans
+                                        &trans      &trans      &trans           &trans      &trans      &trans
+            >;
+        };
+    };
+};

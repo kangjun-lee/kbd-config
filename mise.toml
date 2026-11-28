@@ -7,6 +7,9 @@ ZMK_VERSION = "v0.3"
 ZMK_IMAGE = "zmkfirmware/zmk-build-arm:3.5"
 ZMK_BOARD = "seeeduino_xiao_ble"
 ZMK_UF2_VOLUME = "/Volumes/XIAO-SENSE"
+# qmk/keyboards/ is symlinked here during QMK builds; QMK then sees kangjun/<kb>.
+# qmk/keyboards/rules.mk adds the shared qmk/lib and qmk/drivers to the include path.
+QMK_LINK = "{{config_root}}/qmk_firmware/keyboards/kangjun"
 # The west workspace lives in a Docker volume so `clean` keeps it.
 ZMK_DOCKER = "docker run --rm -v zmk-{{env.ZMK_VERSION}}-ws:/ws -v {{config_root}}:/kbd -w /ws {{env.ZMK_IMAGE}}"
 
@@ -15,12 +18,12 @@ description = "Initialize submodules"
 run = "git submodule update --init --recursive"
 
 [tasks.link]
-description = "Symlink keyboards/{kangjun,corne} into qmk_firmware/keyboards"
-run = "for kb in kangjun corne; do ln -sfn \"$PWD/keyboards/$kb\" \"qmk_firmware/keyboards/$kb\"; done"
+description = "Symlink qmk/keyboards/ into qmk_firmware/keyboards/kangjun"
+run = 'ln -sfn "$PWD/qmk/keyboards" "$QMK_LINK"'
 
 [tasks.unlink]
-description = "Remove the keyboard symlinks"
-run = "rm -f qmk_firmware/keyboards/kangjun qmk_firmware/keyboards/corne"
+description = "Remove the keyboard symlink"
+run = 'rm -f "$QMK_LINK"'
 
 # Links, runs QMK make for <kb>[:<target>], and always unlinks (also on failure).
 [tasks._qmk]
@@ -32,32 +35,25 @@ arg "[target]"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-case "$usage_kb" in
-  keyball39) kb=kangjun/keyball39 ;;
-  corne_ulp) kb=kangjun/corne_ulp ;;
-  corne)     kb=corne/rev1 ;;
-  totem)     kb=kangjun/totem ;;
-  gpiotest)  kb=kangjun/gpiotest ;;
-esac
-for d in kangjun corne; do ln -sfn "$PWD/keyboards/$d" "qmk_firmware/keyboards/$d"; done
-trap 'rm -f qmk_firmware/keyboards/kangjun qmk_firmware/keyboards/corne' EXIT
-make BUILD_DIR="$BUILD_DIR" -j -C qmk_firmware "$kb:default${usage_target:+:$usage_target}"
+ln -sfn "$PWD/qmk/keyboards" "$QMK_LINK"
+trap 'rm -f "$QMK_LINK"' EXIT
+make BUILD_DIR="$BUILD_DIR" -j -C qmk_firmware "kangjun/$usage_kb:default${usage_target:+:$usage_target}"
 '''
 
-[tasks.build]
+[tasks.build-qmk]
 description = "Build a QMK keyboard (default: keyball39)"
 usage = '''
 arg "[kb]" default="keyball39" {
-  choices "keyball39" "corne_ulp" "corne" "totem" "gpiotest"
+  choices "keyball39" "corne_ulp" "totem" "gpiotest"
 }
 '''
 run = 'mise run _qmk "$usage_kb"'
 
 [tasks.build-all]
-description = "Build keyball39 and corne_ulp"
+description = "Build QMK keyball39 and corne_ulp"
 run = ["mise run _qmk keyball39", "mise run _qmk corne_ulp"]
 
-[tasks.flash]
+[tasks.flash-qmk]
 description = "Flash a QMK keyboard; totem takes left|right to set EEPROM handedness"
 usage = '''
 arg "<kb>" {
@@ -85,10 +81,14 @@ $ZMK_DOCKER sh -c "set -e; [ -d zmk ] || git clone --depth 1 --branch $ZMK_VERSI
   cd zmk; [ -d .west ] || { west init -l app && west update --narrow -o=--depth=1; }"
 '''
 
-[tasks.totem-zmk]
-description = "Build ZMK TOTEM (left = central/USB side, right = peripheral); both if no side"
+# settings_reset is ZMK's shield that erases Bluetooth bonds; reflash the half afterwards.
+[tasks.build-zmk]
+description = "Build a ZMK keyboard (default: totem, both halves unless a side is given)"
 depends = ["zmk-init"]
 usage = '''
+arg "[kb]" default="totem" {
+  choices "totem" "settings_reset"
+}
 arg "[side]" {
   choices "left" "right"
 }
@@ -97,44 +97,51 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p "$BUILD_DIR"
-# Sequential on purpose: both builds share one west workspace volume.
-for side in ${usage_side:-left right}; do
+# west_build <shield> <out> [cmake args...] -> build/<out>.uf2
+west_build() {
+  local shield=$1 out=$2
+  shift 2
   $ZMK_DOCKER sh -c "set -e; cd zmk; \
-    west build -s app -d /ws/build/totem_$side -b $ZMK_BOARD -- -DSHIELD=totem_$side \
-      -DZMK_CONFIG=/kbd/zmk/config -DZMK_EXTRA_MODULES=/kbd/zmk/zmk-semoi; \
-    cp /ws/build/totem_$side/zephyr/zmk.uf2 /kbd/build/totem_zmk_$side.uf2"
-done
+    west build -s app -d /ws/build/$shield -b $ZMK_BOARD -- -DSHIELD=$shield $*; \
+    cp /ws/build/$shield/zephyr/zmk.uf2 /kbd/build/$out.uf2"
+}
+case "$usage_kb" in
+  totem)
+    # Sequential on purpose: both builds share one west workspace volume.
+    for side in ${usage_side:-left right}; do
+      west_build "totem_$side" "totem_zmk_$side" \
+        -DZMK_CONFIG=/kbd/zmk/keyboards/totem -DZMK_EXTRA_MODULES=/kbd/zmk/lib/semoi
+    done ;;
+  settings_reset)
+    [ -z "${usage_side:-}" ] || { echo "side is only valid for totem" >&2; exit 1; }
+    west_build settings_reset settings_reset_xiao_ble ;;
+esac
 '''
 
-[tasks.flash-totem-zmk]
-description = "Build and flash one ZMK TOTEM half (double-tap reset on that half's XIAO)"
+[tasks.flash-zmk]
+description = "Build and flash a ZMK keyboard over UF2; totem needs left|right (double-tap reset on that XIAO)"
 usage = '''
-arg "<side>" {
+arg "<kb>" {
+  choices "totem" "settings_reset"
+}
+arg "[side]" {
   choices "left" "right"
 }
 '''
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-mise run totem-zmk "$usage_side"
-echo "Waiting for $ZMK_UF2_VOLUME (double-tap reset on the $usage_side half)..."
+case "$usage_kb" in
+  totem)
+    [ -n "${usage_side:-}" ] || { echo "totem needs a side: left|right" >&2; exit 1; }
+    uf2="totem_zmk_$usage_side.uf2" where="the $usage_side half" ;;
+  settings_reset)
+    uf2=settings_reset_xiao_ble.uf2 where="the XIAO" ;;
+esac
+mise run build-zmk "$usage_kb" ${usage_side:-}
+echo "Waiting for $ZMK_UF2_VOLUME (double-tap reset on $where)..."
 while [ ! -d "$ZMK_UF2_VOLUME" ]; do sleep 1; done
-cp "$BUILD_DIR/totem_zmk_$usage_side.uf2" "$ZMK_UF2_VOLUME/"
-'''
-
-[tasks.flash-zmk-settings-reset]
-description = "Erase Bluetooth bonds on one XIAO BLE; flash the half's firmware afterwards"
-depends = ["zmk-init"]
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-mkdir -p "$BUILD_DIR"
-$ZMK_DOCKER sh -c "set -e; cd zmk; \
-  west build -s app -d /ws/build/settings_reset -b $ZMK_BOARD -- -DSHIELD=settings_reset; \
-  cp /ws/build/settings_reset/zephyr/zmk.uf2 /kbd/build/settings_reset_xiao_ble.uf2"
-echo "Waiting for $ZMK_UF2_VOLUME (double-tap reset)..."
-while [ ! -d "$ZMK_UF2_VOLUME" ]; do sleep 1; done
-cp "$BUILD_DIR/settings_reset_xiao_ble.uf2" "$ZMK_UF2_VOLUME/"
+cp "$BUILD_DIR/$uf2" "$ZMK_UF2_VOLUME/"
 '''
 
 [tasks.totembat]
@@ -147,7 +154,5 @@ install -m 755 "$BUILD_DIR/totembat" "$HOME/.local/bin/totembat"
 
 [tasks.clean]
 description = "Remove build artifacts and symlinks"
-run = '''
-rm -f qmk_firmware/keyboards/kangjun qmk_firmware/keyboards/corne
-rm -rf "$BUILD_DIR" qmk_firmware/.build
-'''
+depends = ["unlink"]
+run = 'rm -rf "$BUILD_DIR" qmk_firmware/.build'
