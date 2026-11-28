@@ -1,0 +1,40 @@
+:root { color-scheme: light; --paper: #eeeae0; --ink: #263b33; --muted: #566259; --accent: #b54420; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #d8d6ce; color: var(--ink); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.card { width: 100%; margin: auto; background: var(--paper); display: flex; flex-direction: column; }
+.masthead { display: flex; justify-content: space-between; align-items: center; gap: 24px; border-bottom: 1px solid #a8ada2; }
+.identity { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
+.identity svg { width: 25px; height: 25px; flex: none; }
+.mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 12px; color: var(--muted); }
+.composition { flex: 1; display: grid; align-items: center; }
+h1 { margin: 0; line-height: 0.93; letter-spacing: -0.065em; font-weight: 650; }
+h1 i { font-style: normal; color: var(--accent); }
+.description { margin: 0; line-height: 1.5; }
+.description span { white-space: nowrap; }
+.keyboard { width: 100%; height: auto; display: block; }
+
+/* Wide README banner: 1600 x 500, shown at ~830px (desktop) and ~360px (mobile) in a README */
+.banner { max-width: 1600px; aspect-ratio: 16 / 5; padding: 48px 72px; }
+.banner .composition { grid-template-columns: 1.15fr 0.85fr; gap: 56px; }
+.banner h1 { font-size: clamp(56px, 9.4vw, 150px); white-space: nowrap; }
+.banner .description { margin-top: 26px; max-width: 700px; font-size: clamp(16px, 2.1vw, 34px); line-height: 1.35; }
+.banner .keyboard { margin-left: auto; }
+
+/* Open Graph image: GitHub social preview, 1280 x 640 with an 80px crop-safe inset */
+.og { max-width: 1280px; aspect-ratio: 2 / 1; padding: 80px; }
+.og .masthead { border-bottom: 0; font-size: 30px; letter-spacing: -0.02em; }
+.og .identity { gap: 14px; }
+.og .identity svg { width: 40px; height: 40px; }
+.og .composition { grid-template-columns: 0.8fr 1.2fr; gap: 40px; }
+.og h1 { font-size: clamp(56px, 7.5vw, 96px); }
+.og h1 span { display: block; }
+.og .description { margin-top: 26px; max-width: 400px; font-size: clamp(15px, 1.8vw, 23px); }
+
+@media (max-width: 720px) {
+  .card { aspect-ratio: auto; padding: 24px 24px 32px; }
+  .card .masthead { font-size: 14px; padding-bottom: 20px; }
+  .masthead > .mono { display: none; }
+  .card .composition { grid-template-columns: 1fr; gap: 40px; padding-top: 36px; }
+  .card h1 { font-size: clamp(48px, 15vw, 85px); white-space: normal; }
+  .card .description { margin-top: 20px; font-size: 16px; max-width: 300px; }
+}

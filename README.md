@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  QMK and ZMK firmware for my split keyboards, with Miryoku-based keymaps for Colemak and Korean Sebeolsik.
+  QMK and ZMK firmware for my split keyboards,<br>
+  with Miryoku-based keymaps for Colemak and Korean Sebeolsik.
 </p>
 
 ## Keyboards
@@ -51,8 +52,8 @@ kbd-firmware/
 
 ```bash
 # Clone with submodules
-git clone --recursive https://github.com/kangjun-lee/kbd-firmware.git
-cd kbd-firmware
+git clone --recursive https://github.com/kangjun-lee/kbd-config.git
+cd kbd-config
 
 # Or if already cloned, init submodules
 mise trust

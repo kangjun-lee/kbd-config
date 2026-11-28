@@ -4,79 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="QMK and ZMK firmware for split keyboards: Colemak-DH, home row mods and Semoi Korean chording.">
-  <title>kangjun-lee/kbd-config · Project banner</title>
-  <style>
-    :root { color-scheme: light; --paper: #eeeae0; --ink: #263b33; --muted: #566259; --accent: #b54420; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #d8d6ce; color: var(--ink); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
-    .banner { width: min(100%, 1280px); min-height: 640px; margin: auto; padding: 38px 52px 46px; background: var(--paper); display: flex; flex-direction: column; }
-    .masthead { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-    .masthead { padding-bottom: 24px; border-bottom: 1px solid #a8ada2; font-size: 15px; }
-    .identity { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
-    .identity svg { width: 25px; height: 25px; flex: none; }
-    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 12px; color: var(--muted); }
-    .composition { flex: 1; display: grid; grid-template-columns: 0.78fr 1.22fr; align-items: center; gap: 32px; padding: 40px 0; }
-    h1 { margin: 0; font-size: clamp(64px, 7.5vw, 96px); line-height: 0.93; letter-spacing: -0.065em; font-weight: 650; }
-    h1 span { display: block; }
-    h1 i { font-style: normal; color: var(--accent); }
-    .description { margin: 28px 0 0; max-width: 330px; font-size: 18px; line-height: 1.5; }
-    figure { margin: 0; min-width: 0; }
-    .keyboard { width: 100%; height: auto; display: block; overflow: visible; }
-    .hull { stroke-width: 50; stroke-linejoin: round; }
-    .bones { fill: none; stroke-width: 50; stroke-linecap: round; }
-    .case-shadow path { fill: #17291f; stroke: #17291f; }
-    .case path { fill: #3a5348; stroke: #3a5348; }
-    @media (min-width: 1280px) { body { min-height: 100svh; display: grid; align-items: center; } }
-    @media (min-width: 681px) and (max-width: 1000px) {
-      .banner { padding: 30px; min-height: 540px; }
-      .composition { grid-template-columns: 1fr 1.2fr; gap: 24px; }
-      h1 { font-size: clamp(54px, 7.5vw, 76px); }
-      .description { font-size: 16px; }
-    }
-    @media (max-width: 680px) {
-      .banner { padding: 24px; min-height: 0; }
-      .masthead { font-size: 14px; padding-bottom: 20px; }
-      .masthead > .mono { display: none; }
-      .composition { grid-template-columns: 1fr; padding: 36px 0 32px; gap: 40px; }
-      h1 { font-size: clamp(55px, 15vw, 85px); }
-      .description { margin-top: 20px; font-size: 16px; max-width: 300px; }
-    }
-  </style>
+  <title>kangjun-lee/kbd-config · Banner</title>
+  <link rel="stylesheet" href="banner.css">
 </head>
 <body>
-  <main class="banner" aria-label="kangjun-lee/kbd-config project banner">
-    <header class="masthead">
-      <div class="identity">
-        <svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" stroke="currentColor" stroke-width="1.5"/><path d="M7 7v12m0-5 7-7m-7 7 7 5m4-12v12" stroke="currentColor" stroke-width="1.5"/></svg>
-        <span>kangjun-lee/kbd-config</span>
-      </div>
-      <span class="mono">Personal firmware collection</span>
-    </header>
+  <main class="card banner" aria-label="kangjun-lee/kbd-config banner">
     <section class="composition" aria-labelledby="title">
       <div>
-        <h1 id="title"><span>kbd-</span><span>config<i>.</i></span></h1>
-        <p class="description">Firmware for my split keyboards. <span style="white-space: nowrap">Colemak-DH</span>, home row mods and Semoi Korean chords.</p>
+        <h1 id="title">kbd-config<i>.</i></h1>
+        <p class="description">Firmware for my split keyboards. <span>Colemak-DH</span>, home row mods and Semoi Korean chords.</p>
       </div>
-      <figure>
-        <svg class="keyboard" viewBox="-34 -46 616 290" role="img" aria-labelledby="keyboard-title keyboard-desc">
-          <title id="keyboard-title">TOTEM split keyboard</title>
-          <desc id="keyboard-desc">Both halves drawn from the TOTEM layout coordinates in this repository. The orange right thumb key is the Korean input toggle.</desc>
-          <defs>
-            <g id="cap">
-              <rect y="3" width="31" height="31" rx="6" fill="#a3ad9e"/>
-              <rect width="31" height="29" rx="6" fill="#e3e1d4"/>
-              <rect x="2.5" y="1.5" width="26" height="24" rx="4.5" fill="#faf7ef"/>
-            </g>
-            <g id="cap-accent">
-              <rect y="3" width="31" height="31" rx="6" fill="#7d2f17"/>
-              <rect width="31" height="29" rx="6" fill="#9c3a1b"/>
-              <rect x="2.5" y="1.5" width="26" height="24" rx="4.5" fill="#b54420"/>
-            </g>
-          </defs>
-<g transform="translate(-8 0) rotate(4 126.0 87.3)"><g class="case-shadow" transform="translate(0 7)"><path class="hull" d="M54.0 68.4L90.0 39.6L90.0 75.6ZM54.0 68.4L54.0 104.4L90.0 75.6ZM90.0 39.6L126.0 18.0L126.0 54.0ZM90.0 39.6L90.0 75.6L126.0 54.0ZM126.0 18.0L162.0 36.0L126.0 54.0ZM162.0 36.0L198.0 41.4L162.0 72.0ZM162.0 36.0L126.0 54.0L162.0 72.0ZM198.0 41.4L162.0 72.0L198.0 77.4ZM54.0 104.4L90.0 75.6L90.0 111.6ZM54.0 104.4L18.0 122.4L54.0 140.4ZM54.0 104.4L54.0 140.4L90.0 111.6ZM90.0 75.6L126.0 54.0L126.0 90.0ZM90.0 75.6L90.0 111.6L126.0 90.0ZM126.0 54.0L162.0 72.0L126.0 90.0ZM162.0 72.0L198.0 77.4L162.0 108.0ZM162.0 72.0L126.0 90.0L162.0 108.0ZM198.0 77.4L162.0 108.0L198.0 113.4ZM162.0 108.0L198.0 113.4L190.8 149.4ZM162.0 108.0L147.6 144.0L190.8 149.4Z"/><path class="bones" d="M54.0 68.4L90.0 39.6M54.0 68.4L54.0 104.4M54.0 68.4L90.0 75.6M90.0 39.6L126.0 18.0M90.0 39.6L90.0 75.6M90.0 39.6L126.0 54.0M126.0 18.0L162.0 36.0M126.0 18.0L126.0 54.0M162.0 36.0L198.0 41.4M162.0 36.0L126.0 54.0M162.0 36.0L162.0 72.0M198.0 41.4L162.0 72.0M198.0 41.4L198.0 77.4M54.0 104.4L90.0 75.6M54.0 104.4L18.0 122.4M54.0 104.4L54.0 140.4M54.0 104.4L90.0 111.6M90.0 75.6L126.0 54.0M90.0 75.6L90.0 111.6M90.0 75.6L126.0 90.0M126.0 54.0L162.0 72.0M126.0 54.0L126.0 90.0M162.0 72.0L198.0 77.4M162.0 72.0L126.0 90.0M162.0 72.0L162.0 108.0M198.0 77.4L162.0 108.0M198.0 77.4L198.0 113.4M18.0 122.4L54.0 140.4M54.0 140.4L90.0 111.6M90.0 111.6L126.0 90.0M126.0 90.0L162.0 108.0M162.0 108.0L198.0 113.4M162.0 108.0L147.6 144.0M162.0 108.0L190.8 149.4M198.0 113.4L190.8 149.4M147.6 144.0L190.8 149.4M190.8 149.4L234.0 156.6"/></g><g class="case"><path class="hull" d="M54.0 68.4L90.0 39.6L90.0 75.6ZM54.0 68.4L54.0 104.4L90.0 75.6ZM90.0 39.6L126.0 18.0L126.0 54.0ZM90.0 39.6L90.0 75.6L126.0 54.0ZM126.0 18.0L162.0 36.0L126.0 54.0ZM162.0 36.0L198.0 41.4L162.0 72.0ZM162.0 36.0L126.0 54.0L162.0 72.0ZM198.0 41.4L162.0 72.0L198.0 77.4ZM54.0 104.4L90.0 75.6L90.0 111.6ZM54.0 104.4L18.0 122.4L54.0 140.4ZM54.0 104.4L54.0 140.4L90.0 111.6ZM90.0 75.6L126.0 54.0L126.0 90.0ZM90.0 75.6L90.0 111.6L126.0 90.0ZM126.0 54.0L162.0 72.0L126.0 90.0ZM162.0 72.0L198.0 77.4L162.0 108.0ZM162.0 72.0L126.0 90.0L162.0 108.0ZM198.0 77.4L162.0 108.0L198.0 113.4ZM162.0 108.0L198.0 113.4L190.8 149.4ZM162.0 108.0L147.6 144.0L190.8 149.4Z"/><path class="bones" d="M54.0 68.4L90.0 39.6M54.0 68.4L54.0 104.4M54.0 68.4L90.0 75.6M90.0 39.6L126.0 18.0M90.0 39.6L90.0 75.6M90.0 39.6L126.0 54.0M126.0 18.0L162.0 36.0M126.0 18.0L126.0 54.0M162.0 36.0L198.0 41.4M162.0 36.0L126.0 54.0M162.0 36.0L162.0 72.0M198.0 41.4L162.0 72.0M198.0 41.4L198.0 77.4M54.0 104.4L90.0 75.6M54.0 104.4L18.0 122.4M54.0 104.4L54.0 140.4M54.0 104.4L90.0 111.6M90.0 75.6L126.0 54.0M90.0 75.6L90.0 111.6M90.0 75.6L126.0 90.0M126.0 54.0L162.0 72.0M126.0 54.0L126.0 90.0M162.0 72.0L198.0 77.4M162.0 72.0L126.0 90.0M162.0 72.0L162.0 108.0M198.0 77.4L162.0 108.0M198.0 77.4L198.0 113.4M18.0 122.4L54.0 140.4M54.0 140.4L90.0 111.6M90.0 111.6L126.0 90.0M126.0 90.0L162.0 108.0M162.0 108.0L198.0 113.4M162.0 108.0L147.6 144.0M162.0 108.0L190.8 149.4M198.0 113.4L190.8 149.4M147.6 144.0L190.8 149.4M190.8 149.4L234.0 156.6"/></g><g transform="translate(38.5 52.4)"><use href="#cap"/></g><g transform="translate(74.5 23.6)"><use href="#cap"/></g><g transform="translate(110.5 2.0)"><use href="#cap"/></g><g transform="translate(146.5 20.0)"><use href="#cap"/></g><g transform="translate(182.5 25.4)"><use href="#cap"/></g><g transform="translate(38.5 88.4)"><use href="#cap"/></g><g transform="translate(74.5 59.6)"><use href="#cap"/></g><g transform="translate(110.5 38.0)"><use href="#cap"/></g><g transform="translate(146.5 56.0)"><use href="#cap"/></g><g transform="translate(182.5 61.4)"><use href="#cap"/></g><g transform="translate(2.5 106.4)"><use href="#cap"/></g><g transform="translate(38.5 124.4)"><use href="#cap"/></g><g transform="translate(74.5 95.6)"><use href="#cap"/></g><g transform="translate(110.5 74.0)"><use href="#cap"/></g><g transform="translate(146.5 92.0)"><use href="#cap"/></g><g transform="translate(182.5 97.4)"><use href="#cap"/></g><g transform="translate(132.1 128.0)"><use href="#cap"/></g><g transform="translate(175.3 133.4)"><use href="#cap"/></g><g transform="translate(218.5 140.6)"><use href="#cap"/></g></g>
-<g transform="translate(8 0) rotate(-4 414.0 87.3)"><g class="case-shadow" transform="translate(0 7)"><path class="hull" d="M342.0 41.4L378.0 36.0L378.0 72.0ZM342.0 41.4L342.0 77.4L378.0 72.0ZM378.0 36.0L414.0 18.0L414.0 54.0ZM378.0 36.0L378.0 72.0L414.0 54.0ZM414.0 18.0L450.0 39.6L414.0 54.0ZM450.0 39.6L486.0 68.4L450.0 75.6ZM450.0 39.6L414.0 54.0L450.0 75.6ZM486.0 68.4L450.0 75.6L486.0 104.4ZM342.0 77.4L378.0 72.0L378.0 108.0ZM342.0 77.4L342.0 113.4L378.0 108.0ZM378.0 72.0L414.0 54.0L414.0 90.0ZM378.0 72.0L378.0 108.0L414.0 90.0ZM414.0 54.0L450.0 75.6L414.0 90.0ZM450.0 75.6L486.0 104.4L450.0 111.6ZM450.0 75.6L414.0 90.0L450.0 111.6ZM486.0 104.4L450.0 111.6L486.0 140.4ZM486.0 104.4L486.0 140.4L522.0 122.4ZM342.0 113.4L378.0 108.0L349.2 149.4ZM378.0 108.0L349.2 149.4L392.4 144.0Z"/><path class="bones" d="M342.0 41.4L378.0 36.0M342.0 41.4L342.0 77.4M342.0 41.4L378.0 72.0M378.0 36.0L414.0 18.0M378.0 36.0L378.0 72.0M378.0 36.0L414.0 54.0M414.0 18.0L450.0 39.6M414.0 18.0L414.0 54.0M450.0 39.6L486.0 68.4M450.0 39.6L414.0 54.0M450.0 39.6L450.0 75.6M486.0 68.4L450.0 75.6M486.0 68.4L486.0 104.4M342.0 77.4L378.0 72.0M342.0 77.4L342.0 113.4M342.0 77.4L378.0 108.0M378.0 72.0L414.0 54.0M378.0 72.0L378.0 108.0M378.0 72.0L414.0 90.0M414.0 54.0L450.0 75.6M414.0 54.0L414.0 90.0M450.0 75.6L486.0 104.4M450.0 75.6L414.0 90.0M450.0 75.6L450.0 111.6M486.0 104.4L450.0 111.6M486.0 104.4L486.0 140.4M486.0 104.4L522.0 122.4M342.0 113.4L378.0 108.0M342.0 113.4L349.2 149.4M378.0 108.0L414.0 90.0M378.0 108.0L349.2 149.4M378.0 108.0L392.4 144.0M414.0 90.0L450.0 111.6M450.0 111.6L486.0 140.4M486.0 140.4L522.0 122.4M306.0 156.6L349.2 149.4M349.2 149.4L392.4 144.0"/></g><g class="case"><path class="hull" d="M342.0 41.4L378.0 36.0L378.0 72.0ZM342.0 41.4L342.0 77.4L378.0 72.0ZM378.0 36.0L414.0 18.0L414.0 54.0ZM378.0 36.0L378.0 72.0L414.0 54.0ZM414.0 18.0L450.0 39.6L414.0 54.0ZM450.0 39.6L486.0 68.4L450.0 75.6ZM450.0 39.6L414.0 54.0L450.0 75.6ZM486.0 68.4L450.0 75.6L486.0 104.4ZM342.0 77.4L378.0 72.0L378.0 108.0ZM342.0 77.4L342.0 113.4L378.0 108.0ZM378.0 72.0L414.0 54.0L414.0 90.0ZM378.0 72.0L378.0 108.0L414.0 90.0ZM414.0 54.0L450.0 75.6L414.0 90.0ZM450.0 75.6L486.0 104.4L450.0 111.6ZM450.0 75.6L414.0 90.0L450.0 111.6ZM486.0 104.4L450.0 111.6L486.0 140.4ZM486.0 104.4L486.0 140.4L522.0 122.4ZM342.0 113.4L378.0 108.0L349.2 149.4ZM378.0 108.0L349.2 149.4L392.4 144.0Z"/><path class="bones" d="M342.0 41.4L378.0 36.0M342.0 41.4L342.0 77.4M342.0 41.4L378.0 72.0M378.0 36.0L414.0 18.0M378.0 36.0L378.0 72.0M378.0 36.0L414.0 54.0M414.0 18.0L450.0 39.6M414.0 18.0L414.0 54.0M450.0 39.6L486.0 68.4M450.0 39.6L414.0 54.0M450.0 39.6L450.0 75.6M486.0 68.4L450.0 75.6M486.0 68.4L486.0 104.4M342.0 77.4L378.0 72.0M342.0 77.4L342.0 113.4M342.0 77.4L378.0 108.0M378.0 72.0L414.0 54.0M378.0 72.0L378.0 108.0M378.0 72.0L414.0 90.0M414.0 54.0L450.0 75.6M414.0 54.0L414.0 90.0M450.0 75.6L486.0 104.4M450.0 75.6L414.0 90.0M450.0 75.6L450.0 111.6M486.0 104.4L450.0 111.6M486.0 104.4L486.0 140.4M486.0 104.4L522.0 122.4M342.0 113.4L378.0 108.0M342.0 113.4L349.2 149.4M378.0 108.0L414.0 90.0M378.0 108.0L349.2 149.4M378.0 108.0L392.4 144.0M414.0 90.0L450.0 111.6M450.0 111.6L486.0 140.4M486.0 140.4L522.0 122.4M306.0 156.6L349.2 149.4M349.2 149.4L392.4 144.0"/></g><g transform="translate(326.5 25.4)"><use href="#cap"/></g><g transform="translate(362.5 20.0)"><use href="#cap"/></g><g transform="translate(398.5 2.0)"><use href="#cap"/></g><g transform="translate(434.5 23.6)"><use href="#cap"/></g><g transform="translate(470.5 52.4)"><use href="#cap"/></g><g transform="translate(326.5 61.4)"><use href="#cap"/></g><g transform="translate(362.5 56.0)"><use href="#cap"/></g><g transform="translate(398.5 38.0)"><use href="#cap"/></g><g transform="translate(434.5 59.6)"><use href="#cap"/></g><g transform="translate(470.5 88.4)"><use href="#cap"/></g><g transform="translate(326.5 97.4)"><use href="#cap"/></g><g transform="translate(362.5 92.0)"><use href="#cap"/></g><g transform="translate(398.5 74.0)"><use href="#cap"/></g><g transform="translate(434.5 95.6)"><use href="#cap"/></g><g transform="translate(470.5 124.4)"><use href="#cap"/></g><g transform="translate(506.5 106.4)"><use href="#cap"/></g><g transform="translate(290.5 140.6)"><use href="#cap"/></g><g transform="translate(333.7 133.4)"><use href="#cap"/></g><g transform="translate(376.9 128.0)"><use href="#cap-accent"/></g></g>
-        </svg>
-      </figure>
+      <img class="keyboard" src="totem.svg" width="616" height="290" alt="TOTEM split keyboard with an orange Korean input toggle on the right thumb">
     </section>
   </main>
 </body>
